@@ -7,6 +7,7 @@ export interface Recorded {
   path: string;
   query: Record<string, string>;
   body?: unknown;
+  userAgent: string | undefined;
 }
 
 export interface MockWoo {
@@ -50,7 +51,7 @@ export async function startMockWoo(opts: { requireAuth?: boolean } = {}): Promis
     const body = raw ? JSON.parse(raw) : undefined;
     const query = Object.fromEntries(url.searchParams);
     const path = url.pathname.replace(/^\/wp-json\/wc\/v3\//, "");
-    requests.push({ method: req.method ?? "GET", path, query, body });
+    requests.push({ method: req.method ?? "GET", path, query, body, userAgent: req.headers["user-agent"] });
 
     if (req.headers.authorization?.startsWith("Basic ")) authSeen.basic = true;
     if (query.consumer_key) authSeen.query = true;

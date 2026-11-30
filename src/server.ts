@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { Config } from "./config.js";
 import { ProposalStore, type Proposal, type ProposalKind } from "./proposals.js";
 import { redact } from "./redact.js";
+import { VERSION } from "./version.js";
 import { WooClient, WooError } from "./woo-client.js";
 
 export interface ServerDeps {
@@ -42,7 +43,7 @@ export function createServer(deps: ServerDeps): McpServer {
   const proposals = deps.proposals ?? new ProposalStore(config.proposalsFile);
   const view = <T>(data: T): T => (config.redactPii ? redact(data) : data);
 
-  const server = new McpServer({ name: "woocommerce-mcp-server", version: "0.1.0" }, {
+  const server = new McpServer({ name: "woocommerce-mcp-server", version: VERSION }, {
     instructions: [
       "You are connected to a WooCommerce store through a read-mostly MCP server.",
       "Read tools return live data; customer PII is masked unless the operator disabled redaction.",
