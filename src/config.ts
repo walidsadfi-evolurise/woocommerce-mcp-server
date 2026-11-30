@@ -1,4 +1,25 @@
+import { existsSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import { z } from "zod";
+
+const LEGACY_PROPOSALS_FILE = ".woo-proposals.json";
+
+/**
+ * Where proposals live when WOO_PROPOSALS_FILE is not set: a fixed place in the home directory, so the
+ * MCP server (started by the agent's client, in whatever directory that client uses) and the human
+ * approving from a terminal read the same file. A `.woo-proposals.json` already present in the working
+ * directory, the default before 0.2.1, keeps being used.
+ */
+export function defaultProposalsFile(cwd: string = process.cwd(), home: string = homedir()): string {
+  const legacy = join(cwd, LEGACY_PROPOSALS_FILE);
+  return existsSync(legacy) ? legacy : join(home, ".woocommerce-mcp-server", "proposals.json");
+}
+
+/** The proposals file for this process. Needs no store credentials, so the approver commands can use it alone. */
+export function proposalsFileFromEnv(env: NodeJS.ProcessEnv = process.env): string {
+  return env.WOO_PROPOSALS_FILE || defaultProposalsFile();
+}
 
 const Bool = z
   .union([z.boolean(), z.string()])
@@ -14,7 +35,7 @@ export const ConfigSchema = z.object({
   /** Mask customer emails, phones and street addresses in every response (default true). */
   redactPii: Bool.default(true),
   /** Where proposals are persisted so a human can approve them from another process. */
-  proposalsFile: z.string().default(".woo-proposals.json"),
+  proposalsFile: z.string().default(() => defaultProposalsFile()),
   /** Request timeout in ms. */
   timeoutMs: z.coerce.number().int().positive().default(15_000),
   /** Bearer token required by the HTTP transport. */
@@ -32,7 +53,7 @@ export function configFromEnv(env: NodeJS.ProcessEnv = process.env): Config {
     consumerSecret: env.WOO_CONSUMER_SECRET,
     allowWrites: env.WOO_ALLOW_WRITES ?? false,
     redactPii: env.WOO_REDACT_PII ?? true,
-    proposalsFile: env.WOO_PROPOSALS_FILE ?? ".woo-proposals.json",
+    proposalsFile: proposalsFileFromEnv(env),
     timeoutMs: env.WOO_TIMEOUT_MS ?? 15_000,
     httpToken: env.MCP_HTTP_TOKEN || undefined,
     adminToken: env.MCP_ADMIN_TOKEN || undefined,

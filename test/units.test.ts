@@ -1,9 +1,10 @@
-import { mkdtempSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { configFromEnv } from "../src/config.js";
+import { configFromEnv, defaultProposalsFile, proposalsFileFromEnv } from "../src/config.js";
 import { ProposalStore } from "../src/proposals.js";
 import { maskEmail, maskPhone, redact } from "../src/redact.js";
 import { WooClient, WooError } from "../src/woo-client.js";
@@ -35,6 +36,38 @@ describe("config", () => {
   });
 });
 
+describe("proposals file location", () => {
+  it("defaults to a fixed place in the home directory, whatever the working directory", () => {
+    const home = mkdtempSync(join(tmpdir(), "home-"));
+    const cwd = mkdtempSync(join(tmpdir(), "cwd-"));
+    expect(defaultProposalsFile(cwd, home)).toBe(join(home, ".woocommerce-mcp-server", "proposals.json"));
+    expect(defaultProposalsFile("/", home)).toBe(join(home, ".woocommerce-mcp-server", "proposals.json"));
+  });
+  it("keeps using a .woo-proposals.json already present in the working directory", () => {
+    const home = mkdtempSync(join(tmpdir(), "home-"));
+    const cwd = mkdtempSync(join(tmpdir(), "cwd-"));
+    writeFileSync(join(cwd, ".woo-proposals.json"), "[]");
+    expect(defaultProposalsFile(cwd, home)).toBe(join(cwd, ".woo-proposals.json"));
+  });
+  it("lets WOO_PROPOSALS_FILE override the default", () => {
+    expect(proposalsFileFromEnv({ WOO_PROPOSALS_FILE: "/data/p.json" })).toBe("/data/p.json");
+    expect(configFromEnv({ WOO_URL: "https://shop.test", WOO_CONSUMER_KEY: "ck", WOO_CONSUMER_SECRET: "cs", WOO_PROPOSALS_FILE: "/data/p.json" }).proposalsFile).toBe("/data/p.json");
+  });
+});
+
+describe("approver commands", () => {
+  const cli = (args: string[], env: Record<string, string>) =>
+    execFileSync(process.execPath, ["--import", "tsx", "src/cli.ts", ...args], { env: { PATH: process.env.PATH ?? "", ...env }, encoding: "utf8" });
+
+  it("list, approve and reject without any store credentials", () => {
+    const file = join(mkdtempSync(join(tmpdir(), "approver-")), "p.json");
+    const p = new ProposalStore(file).create({ kind: "refund", summary: "Refund 19.00 on order #500", reason: "damaged", payload: {} });
+    expect(cli(["proposals"], { WOO_PROPOSALS_FILE: file })).toContain("Refund 19.00 on order #500");
+    expect(cli(["approve", p.id.slice(0, 8)], { WOO_PROPOSALS_FILE: file })).toContain("approved: Refund 19.00 on order #500");
+    expect(new ProposalStore(file).get(p.id)?.status).toBe("approved");
+  });
+});
+
 describe("ProposalStore", () => {
   const file = join(mkdtempSync(join(tmpdir(), "props-")), "p.json");
   it("persists across instances and resolves id prefixes", () => {
@@ -46,6 +79,11 @@ describe("ProposalStore", () => {
     expect(a.get(p.id)?.status).toBe("approved");
     expect(() => a.decide(p.id, "rejected", "me")).toThrow(/already approved/);
     expect(() => a.decide("nope", "approved", "me")).toThrow(/Unknown/);
+  });
+  it("creates the missing parent directory on first write", () => {
+    const nested = join(mkdtempSync(join(tmpdir(), "props-")), "not", "there", "yet", "p.json");
+    const p = new ProposalStore(nested).create({ kind: "order_note", summary: "s", reason: "r", payload: {} });
+    expect(new ProposalStore(nested).get(p.id)?.id).toBe(p.id);
   });
 });
 

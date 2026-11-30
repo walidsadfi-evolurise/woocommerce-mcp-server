@@ -9,7 +9,8 @@
  */
 
 import { randomUUID } from "node:crypto";
-import { readFileSync, writeFileSync, renameSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, renameSync, existsSync, mkdirSync } from "node:fs";
+import { dirname } from "node:path";
 
 export type ProposalKind = "order_note" | "order_status" | "stock_update" | "price_update" | "refund";
 export type ProposalStatus = "pending" | "approved" | "rejected" | "applied" | "failed";
@@ -43,6 +44,7 @@ export class ProposalStore {
 
   private write(all: Proposal[]): void {
     const tmp = `${this.file}.${process.pid}.tmp`;
+    mkdirSync(dirname(this.file), { recursive: true });
     writeFileSync(tmp, JSON.stringify(all, null, 2));
     renameSync(tmp, this.file);
   }
