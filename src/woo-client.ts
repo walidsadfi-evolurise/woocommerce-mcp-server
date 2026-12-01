@@ -6,6 +6,8 @@
  * what WooCommerce requires in that case.
  */
 
+import { VERSION } from "./version.js";
+
 export class WooError extends Error {
   constructor(
     message: string,
@@ -69,7 +71,7 @@ export class WooClient {
         method,
         headers: {
           accept: "application/json",
-          "user-agent": "woocommerce-mcp-server/0.1",
+          "user-agent": `woocommerce-mcp-server/${VERSION}`,
           ...(this.useQueryAuth ? {} : { authorization: this.auth }),
           ...(body !== undefined ? { "content-type": "application/json" } : {}),
         },

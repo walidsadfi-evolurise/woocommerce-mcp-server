@@ -1,11 +1,13 @@
 {
-  "name": "woocommerce-mcp-server",
-  "version": "0.2.0",
+  "name": "@evolurise/woocommerce-mcp-server",
+  "version": "0.2.1",
   "description": "MCP server for WooCommerce: lets an AI agent read a store (products, orders, customers) and propose changes behind a human approval gate.",
   "license": "MIT",
   "mcpName": "io.github.walidsadfi-evolurise/woocommerce-mcp-server",
   "author": "Walid Sadfi <walid.sadfi@evolurise.com> (https://www.malt.fr/profile/walidsadfi)",
   "repository": { "type": "git", "url": "git+https://github.com/walidsadfi-evolurise/woocommerce-mcp-server.git" },
+  "homepage": "https://github.com/walidsadfi-evolurise/woocommerce-mcp-server#readme",
+  "bugs": { "url": "https://github.com/walidsadfi-evolurise/woocommerce-mcp-server/issues" },
   "keywords": ["mcp", "model-context-protocol", "woocommerce", "wordpress", "ai-agents", "agentic-commerce"],
   "type": "module",
   "engines": { "node": ">=20" },
@@ -13,6 +15,7 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": ["dist", "README.md", "LICENSE"],
+  "publishConfig": { "access": "public" },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "dev": "tsx src/cli.ts",
@@ -20,7 +23,7 @@
     "lint": "eslint src test",
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm run lint && npm test",
-    "prepublishOnly": "npm run build"
+    "prepare": "npm run build"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

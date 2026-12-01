@@ -44,11 +44,15 @@ Every tool carries MCP annotations (`readOnlyHint`, `destructiveHint`) so client
 
 ## Install
 
-```bash
-npm i -g woocommerce-mcp-server          # or: npx woocommerce-mcp-server
-```
+Create a REST API key in WooCommerce → Settings → Advanced → REST API (**Read** permission is enough for read-only use). Then run the server one of two ways, neither of which needs a clone:
 
-Create a REST API key in WooCommerce → Settings → Advanced → REST API (**Read** permission is enough for read-only use).
+```bash
+# Node 20+, straight from GitHub (builds itself on first run)
+npx -y github:walidsadfi-evolurise/woocommerce-mcp-server --help
+
+# Docker, amd64 and arm64
+docker run --rm ghcr.io/walidsadfi-evolurise/woocommerce-mcp-server --help
+```
 
 ### Claude Desktop / Cursor (stdio)
 
@@ -57,7 +61,7 @@ Create a REST API key in WooCommerce → Settings → Advanced → REST API (**R
   "mcpServers": {
     "woocommerce": {
       "command": "npx",
-      "args": ["-y", "woocommerce-mcp-server"],
+      "args": ["-y", "github:walidsadfi-evolurise/woocommerce-mcp-server"],
       "env": {
         "WOO_URL": "https://shop.example.com",
         "WOO_CONSUMER_KEY": "ck_…",
@@ -68,11 +72,21 @@ Create a REST API key in WooCommerce → Settings → Advanced → REST API (**R
 }
 ```
 
+With Docker instead of Node, keep the same `env` block and use:
+
+```json
+"command": "docker",
+"args": ["run", "-i", "--rm", "-v", "woo-proposals:/data",
+         "-e", "WOO_URL", "-e", "WOO_CONSUMER_KEY", "-e", "WOO_CONSUMER_SECRET",
+         "ghcr.io/walidsadfi-evolurise/woocommerce-mcp-server", "stdio"]
+```
+
 ### Server mode (Streamable HTTP)
 
 ```bash
 cp .env.example .env   # fill it in, with two different tokens
-woocommerce-mcp-server http --port 3333
+set -a && . ./.env && set +a
+npx -y github:walidsadfi-evolurise/woocommerce-mcp-server http --port 3333
 # agent:  POST http://host:3333/mcp          Authorization: Bearer $MCP_HTTP_TOKEN
 # human:  GET  http://host:3333/proposals    Authorization: Bearer $MCP_ADMIN_TOKEN
 #         POST http://host:3333/proposals/<id>/approve   (or /reject)
@@ -94,7 +108,9 @@ $ woocommerce-mcp-server approve 3f9c
 approved: Refund 19.00 on order #500 (manual): Cap arrived damaged
 ```
 
-The proposals file (`WOO_PROPOSALS_FILE`) is plain JSON, so the approver can be a different process, a cron that posts to Slack, or a tiny back-office page.
+`woocommerce-mcp-server` above stands for whichever way you run it: `npx -y github:walidsadfi-evolurise/woocommerce-mcp-server approve 3f9c`, or `docker run --rm -v woo-proposals:/data ghcr.io/walidsadfi-evolurise/woocommerce-mcp-server approve 3f9c`. The approver commands only read the proposals file: no store credentials are needed in the reviewer's shell.
+
+Proposals live in `~/.woocommerce-mcp-server/proposals.json` by default (`/data/proposals.json` in the Docker image), so the server started by your MCP client and the terminal where you approve see the same file whatever their working directories. Set `WOO_PROPOSALS_FILE` to move it. The file is plain JSON, so the approver can also be a different process, a cron that posts to Slack, or a tiny back-office page.
 
 ## Compared with the official WooCommerce MCP (developer preview)
 
@@ -104,7 +120,7 @@ WooCommerce now exposes its own MCP surface through the WordPress Abilities API 
 |---|---|---|
 | Runs | Inside WordPress (plugin + WP-CLI for stdio, HTTP via a Node proxy) | Outside the site, against the REST API — nothing to install on the store |
 | Auth | WordPress user + Application Password (HTTP), `--user` with WP-CLI (stdio) | WooCommerce REST API key, **Read** permission is enough for read-only use |
-| Tools | 3 generic tools (`discover`, `get-info`, `execute` ability) over product/order abilities | 8 read tools shaped for store questions (`low_stock_products`, `sales_summary`…) + 6 write proposals |
+| Tools | 3 generic tools (`discover`, `get-info`, `execute` ability) over product/order abilities | 9 read tools shaped for store questions (`low_stock_products`, `sales_summary`…) + 5 kinds of write proposal |
 | Writes | Direct: create/update/delete products, update order status, add notes | **Proposal → human approval → apply**, disabled unless `WOO_ALLOW_WRITES=true` |
 | Personal data | Returned as-is; the docs advise a dedicated user because order and customer operations can expose personal data | Redacted by default before it reaches the model (emails, phones, names, street lines, IPs) |
 | Approver identity | Same credentials as the agent | Separate admin token; the server refuses to start if both tokens are equal |
@@ -145,13 +161,15 @@ Branchez Claude Desktop, Cursor ou votre propre agent sur une boutique et demand
 - **Données personnelles masquées par défaut** : emails, téléphones, noms et adresses postales ; la ville et le pays restent pour les questions de livraison.
 - **Deux identités** en mode HTTP : token agent et token approbateur, obligatoirement différents.
 - **Une proposition s'applique au plus une fois**, avec son résultat ou son erreur archivé.
-- Transports stdio et HTTP, image Docker, 27 tests contre une fausse API WooCommerce.
+- Transports stdio et HTTP, image Docker, tests contre une fausse API WooCommerce.
 
 ```bash
-npx woocommerce-mcp-server            # stdio, pour Claude Desktop / Cursor
-woocommerce-mcp-server http           # mode serveur
-woocommerce-mcp-server proposals      # relire ce que l'agent propose
-woocommerce-mcp-server approve <id>
+npx -y github:walidsadfi-evolurise/woocommerce-mcp-server            # stdio, pour Claude Desktop / Cursor
+npx -y github:walidsadfi-evolurise/woocommerce-mcp-server http       # mode serveur
+npx -y github:walidsadfi-evolurise/woocommerce-mcp-server proposals  # relire ce que l'agent propose
+npx -y github:walidsadfi-evolurise/woocommerce-mcp-server approve <id>
 ```
+
+Ou avec Docker : `docker run -i --rm -v woo-proposals:/data -e WOO_URL -e WOO_CONSUMER_KEY -e WOO_CONSUMER_SECRET ghcr.io/walidsadfi-evolurise/woocommerce-mcp-server stdio`.
 
 Vous voulez ça branché sur votre boutique, avec un process de validation qui colle à votre équipe et un point de mesure ? [Parlons-en sur Malt](https://www.malt.fr/profile/walidsadfi).

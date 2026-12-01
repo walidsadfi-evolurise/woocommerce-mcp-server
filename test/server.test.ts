@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { connect, testConfig } from "./helpers.js";
@@ -22,6 +23,15 @@ describe("read tools", () => {
     const readOnly = tools.filter((t) => t.annotations?.readOnlyHint).map((t) => t.name);
     expect(readOnly).toContain("list_orders");
     expect(readOnly).not.toContain("apply_proposal");
+    await c.close();
+  });
+
+  it("reports the package version to clients", async () => {
+    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
+    const c = await connect(testConfig(woo.url));
+    expect(c.client.getServerVersion()).toMatchObject({ name: "woocommerce-mcp-server", version: pkg.version });
+    await c.call("store_info");
+    expect(woo.requests.at(-1)!.userAgent).toBe(`woocommerce-mcp-server/${pkg.version}`);
     await c.close();
   });
 
