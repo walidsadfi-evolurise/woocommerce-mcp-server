@@ -148,7 +148,7 @@ Tests spin up a fake WooCommerce REST API (`test/mock-woo.ts`) and talk to the s
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Built by [Walid Sadfi](https://www.malt.fr/profile/walidsadfi), Forward Deployed Engineer · agents IA & WooCommerce. See also [woocommerce-agent-ready](https://github.com/walidsadfi-evolurise/woocommerce-agent-ready), which audits a store for the agentic-commerce protocols (Store API, MCP, structured data).
+MIT — see [LICENSE](https://github.com/walidsadfi-evolurise/woocommerce-mcp-server/blob/main/LICENSE). Built by [Walid Sadfi](https://www.malt.fr/profile/walidsadfi), Forward Deployed Engineer · agents IA & WooCommerce. See also [woocommerce-agent-ready](https://github.com/walidsadfi-evolurise/woocommerce-agent-ready), which audits a store for the agentic-commerce protocols (Store API, MCP, structured data).
 
 ---
 
