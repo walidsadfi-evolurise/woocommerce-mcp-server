@@ -8,11 +8,11 @@
     "url": "https://github.com/walidsadfi-evolurise/woocommerce-mcp-server",
     "source": "github"
   },
-  "version": "0.2.1",
+  "version": "0.2.2",
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/walidsadfi-evolurise/woocommerce-mcp-server:v0.2.1",
+      "identifier": "ghcr.io/walidsadfi-evolurise/woocommerce-mcp-server:v0.2.2",
       "transport": {
         "type": "stdio"
       },

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 — 2026-12-02
+
+- Published on npm as `@evolurise/woocommerce-mcp-server`: `npx -y @evolurise/woocommerce-mcp-server`. README install instructions and MCP client configuration updated accordingly; running from GitHub or Docker still works.
+
 ## 0.2.1 — 2026-11-30
 
 - Proposals now live in `~/.woocommerce-mcp-server/proposals.json` by default instead of `.woo-proposals.json` in the working directory. The server started by an MCP client and the terminal where a human approves rarely share a working directory, so they could miss each other's file, or fail to write it. A `.woo-proposals.json` already present in the working directory keeps being used, and `WOO_PROPOSALS_FILE` still overrides everything.

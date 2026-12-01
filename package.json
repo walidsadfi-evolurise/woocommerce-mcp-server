@@ -1,10 +1,10 @@
 {
   "name": "@evolurise/woocommerce-mcp-server",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "MCP server for WooCommerce: lets an AI agent read a store (products, orders, customers) and propose changes behind a human approval gate.",
   "license": "MIT",
   "mcpName": "io.github.walidsadfi-evolurise/woocommerce-mcp-server",
-  "author": "Walid Sadfi <walid.sadfi@evolurise.com> (https://www.malt.fr/profile/walidsadfi)",
+  "author": "Walid Sadfi <walid.sadfi@evolurise.com> (https://evolurise.com)",
   "repository": { "type": "git", "url": "git+https://github.com/walidsadfi-evolurise/woocommerce-mcp-server.git" },
   "homepage": "https://github.com/walidsadfi-evolurise/woocommerce-mcp-server#readme",
   "bugs": { "url": "https://github.com/walidsadfi-evolurise/woocommerce-mcp-server/issues" },
