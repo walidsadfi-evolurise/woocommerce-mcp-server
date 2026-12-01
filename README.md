@@ -3,6 +3,7 @@
 **An MCP server that lets an AI agent work with a WooCommerce store — read everything it needs, and change nothing without a human saying yes.**
 
 [![CI](https://github.com/walidsadfi-evolurise/woocommerce-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/walidsadfi-evolurise/woocommerce-mcp-server/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@evolurise/woocommerce-mcp-server)](https://www.npmjs.com/package/@evolurise/woocommerce-mcp-server)
 ![Node 20+](https://img.shields.io/badge/node-20%2B-brightgreen)
 ![License MIT](https://img.shields.io/badge/license-MIT-green)
 
@@ -48,7 +49,7 @@ Create a REST API key in WooCommerce → Settings → Advanced → REST API (**R
 
 ```bash
 # Node 20+, straight from GitHub (builds itself on first run)
-npx -y github:walidsadfi-evolurise/woocommerce-mcp-server --help
+npx -y @evolurise/woocommerce-mcp-server --help
 
 # Docker, amd64 and arm64
 docker run --rm ghcr.io/walidsadfi-evolurise/woocommerce-mcp-server --help
@@ -61,7 +62,7 @@ docker run --rm ghcr.io/walidsadfi-evolurise/woocommerce-mcp-server --help
   "mcpServers": {
     "woocommerce": {
       "command": "npx",
-      "args": ["-y", "github:walidsadfi-evolurise/woocommerce-mcp-server"],
+      "args": ["-y", "@evolurise/woocommerce-mcp-server"],
       "env": {
         "WOO_URL": "https://shop.example.com",
         "WOO_CONSUMER_KEY": "ck_…",
@@ -86,7 +87,7 @@ With Docker instead of Node, keep the same `env` block and use:
 ```bash
 cp .env.example .env   # fill it in, with two different tokens
 set -a && . ./.env && set +a
-npx -y github:walidsadfi-evolurise/woocommerce-mcp-server http --port 3333
+npx -y @evolurise/woocommerce-mcp-server http --port 3333
 # agent:  POST http://host:3333/mcp          Authorization: Bearer $MCP_HTTP_TOKEN
 # human:  GET  http://host:3333/proposals    Authorization: Bearer $MCP_ADMIN_TOKEN
 #         POST http://host:3333/proposals/<id>/approve   (or /reject)
@@ -108,7 +109,7 @@ $ woocommerce-mcp-server approve 3f9c
 approved: Refund 19.00 on order #500 (manual): Cap arrived damaged
 ```
 
-`woocommerce-mcp-server` above stands for whichever way you run it: `npx -y github:walidsadfi-evolurise/woocommerce-mcp-server approve 3f9c`, or `docker run --rm -v woo-proposals:/data ghcr.io/walidsadfi-evolurise/woocommerce-mcp-server approve 3f9c`. The approver commands only read the proposals file: no store credentials are needed in the reviewer's shell.
+`woocommerce-mcp-server` above stands for whichever way you run it: `npx -y @evolurise/woocommerce-mcp-server approve 3f9c`, or `docker run --rm -v woo-proposals:/data ghcr.io/walidsadfi-evolurise/woocommerce-mcp-server approve 3f9c`. The approver commands only read the proposals file: no store credentials are needed in the reviewer's shell.
 
 Proposals live in `~/.woocommerce-mcp-server/proposals.json` by default (`/data/proposals.json` in the Docker image), so the server started by your MCP client and the terminal where you approve see the same file whatever their working directories. Set `WOO_PROPOSALS_FILE` to move it. The file is plain JSON, so the approver can also be a different process, a cron that posts to Slack, or a tiny back-office page.
 
@@ -164,10 +165,10 @@ Branchez Claude Desktop, Cursor ou votre propre agent sur une boutique et demand
 - Transports stdio et HTTP, image Docker, tests contre une fausse API WooCommerce.
 
 ```bash
-npx -y github:walidsadfi-evolurise/woocommerce-mcp-server            # stdio, pour Claude Desktop / Cursor
-npx -y github:walidsadfi-evolurise/woocommerce-mcp-server http       # mode serveur
-npx -y github:walidsadfi-evolurise/woocommerce-mcp-server proposals  # relire ce que l'agent propose
-npx -y github:walidsadfi-evolurise/woocommerce-mcp-server approve <id>
+npx -y @evolurise/woocommerce-mcp-server            # stdio, pour Claude Desktop / Cursor
+npx -y @evolurise/woocommerce-mcp-server http       # mode serveur
+npx -y @evolurise/woocommerce-mcp-server proposals  # relire ce que l'agent propose
+npx -y @evolurise/woocommerce-mcp-server approve <id>
 ```
 
 Ou avec Docker : `docker run -i --rm -v woo-proposals:/data -e WOO_URL -e WOO_CONSUMER_KEY -e WOO_CONSUMER_SECRET ghcr.io/walidsadfi-evolurise/woocommerce-mcp-server stdio`.
